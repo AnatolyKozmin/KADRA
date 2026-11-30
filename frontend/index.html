@@ -1,0 +1,155 @@
+<!doctype html><html lang="ru" data-type="software"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="page-type" content="software"><meta name="site-kind" content="software"><meta name="description" content="Проверка трудовых договоров с ручной сверкой данных и PDF-отчётом со ссылками на нормы."><meta name="theme-color" content="#121212"><title>КАДРА — проверка договора</title><link rel="stylesheet" href="/assets/style.css?v=value-3"></head><body><div id="app" v-cloak>
+<a class="skip-link" href="#main">К содержимому</a>
+<header><a class="brand" href="/" aria-label="КАДРА — главная"><img class="brand-wordmark" src="/assets/brand/wordmark-lime.svg" alt="КАДРА"><span class="brand-caption">Проверка трудовых<br>договоров</span></a><nav aria-label="Основная навигация"><button :class="{selected:screen==='home'}" @click="screen='home'">О сервисе</button><button :class="{selected:screen==='faq'}" @click="screen='faq'">FAQ</button><button :class="{selected:screen==='workspace'}" @click="screen='workspace'">Мои документы</button><button v-if="me?.role==='lawyer'||me?.role==='admin'" @click="loadRules">Правовая база</button></nav><button v-if="me" class="account-button" @click="logout">Выйти из кабинета ↗</button><button v-else class="account-button" @click="screen='workspace'">Войти в кабинет ↗</button></header>
+<main id="main" :class="{'landing-main':screen==='home'}"><p v-if="error" class="notice" role="alert">{{error}}</p>
+
+<section v-if="screen==='home'" class="home">
+  <div class="hero" data-enter>
+    <div class="hero-copy"><img class="hero-symbol" src="/assets/brand/asterisk.svg" alt="" aria-hidden="true">
+      <p class="eyebrow">Договоры в порядке. Бизнес в движении.</p>
+      <h1>Проверьте трудовой договор.<br><span>Исправьте ошибки до подписания.</span></h1>
+      <p class="hero-description">Для компаний на 6–50 человек без штатного юриста и для кадровых агентств. Загрузите договор и получите замечания по опубликованным правилам, ссылки на нормы и рекомендации по исправлению.</p>
+      <button class="primary hero-cta" @click="screen='workspace'">Проверить договор бесплатно <span aria-hidden="true">↗</span></button>
+      <p class="pilot-note">Пилот для учебных договоров</p>
+      <p class="format-note">PDF, DOCX и фото · До 20 МБ на файл</p>
+    </div>
+    <div class="product-stage">
+      <div class="app-frame">
+        <div class="app-toolbar"><span class="app-logo">к</span><strong>Проверка договора</strong><span class="demo-label">Пример интерфейса</span></div>
+        <div class="app-path"><span>Документы</span><span aria-hidden="true">/</span><strong>Трудовой договор</strong></div>
+        <div class="demo-layout">
+          <div class="demo-document">
+            <div class="document-meta"><span>Договор № 12</span><span>1 / 3</span></div>
+            <h2>Трудовой договор</h2>
+            <p class="doc-section-label">Условия работы</p>
+            <div class="paper-line"></div><div class="paper-line medium"></div>
+            <div class="highlighted-clause"><span>Режим рабочего времени</span><p>Условия требуют уточнения</p></div>
+            <div class="paper-line"></div><div class="paper-line"></div><div class="paper-line short"></div>
+            <div class="paper-signature"><span>Работодатель</span><span>Работник</span></div>
+          </div>
+          <div class="demo-inspector">
+            <div class="inspector-title"><span class="warning-dot"></span>Требует внимания</div>
+            <h3>Уточните режим работы</h3>
+            <div class="demo-tabs" role="tablist" aria-label="Содержимое примера отчёта">
+              <button id="tab-fragment" role="tab" :aria-selected="demoTab==='fragment'" :tabindex="demoTab==='fragment'?0:-1" aria-controls="demo-panel" @click="demoTab='fragment'" @keydown.right.prevent="selectDemoTab('remedy')" @keydown.left.prevent="selectDemoTab('remedy')">Фрагмент</button>
+              <button id="tab-remedy" role="tab" :aria-selected="demoTab==='remedy'" :tabindex="demoTab==='remedy'?0:-1" aria-controls="demo-panel" @click="demoTab='remedy'" @keydown.left.prevent="selectDemoTab('fragment')" @keydown.right.prevent="selectDemoTab('fragment')">Как исправить</button>
+            </div>
+            <div id="demo-panel" role="tabpanel" :aria-labelledby="'tab-'+demoTab" tabindex="0" class="demo-panel">
+              <p v-if="demoTab==='fragment'">Проверьте, указаны ли в договоре рабочие дни, время начала и окончания работы.</p>
+              <p v-else>Сверьте условие с фактическим графиком и добавьте недостающие сведения в договор.</p>
+            </div>
+            <div class="inspector-source"><span class="source-icon" aria-hidden="true">§</span><div><strong>Основание проверки</strong><p>Ссылка на норму и её редакцию в итоговом отчёте.</p></div></div>
+          </div>
+        </div>
+        <div class="app-bottom"><span><i></i> Данные можно исправить перед проверкой</span><span>Отчёт PDF <b aria-hidden="true">↓</b></span></div>
+      </div>
+      <div class="stage-note"><span class="note-tick" aria-hidden="true">✓</span><div><strong>Вы проверяете найденное</strong><p>Ручная сверка до запуска правил</p></div></div>
+    </div>
+  </div>
+
+  <section class="value-section problem-section" aria-labelledby="problem-title">
+    <p class="eyebrow">Кадры между основными задачами</p>
+    <h2 id="problem-title">Кадры ведут все, кроме юриста.<br>А отвечает компания.</h2>
+    <div class="value-columns"><p>Кадрами занимается бухгалтер, офис-менеджер или сам директор. Проверка каждого условия договора остаётся ещё одной задачей в рабочем дне.</p><p>Шаблон из интернета приходится сверять с действующими нормами. После аудита замечания тоже нужно превратить в конкретные правки.</p></div>
+    <p class="value-bridge">Вроде всё подписали. Но правильно ли оформлено?</p>
+  </section>
+  <section class="value-section risk-section" aria-labelledby="risk-title">
+    <h2 id="risk-title">Об ошибке может сообщить<br>работник или инспектор.</h2>
+    <p>Жалоба или проверка ГИТ могут выявить нарушения трудового законодательства. Размер санкции зависит от состава нарушения и того, кто привлекается к ответственности.</p>
+    <div class="risk-grid">
+      <article><strong>30–50 тыс. ₽</strong><h3>Для организации по ч. 1 ст. 5.27</h3><p>Общие нарушения трудового законодательства. Также предусмотрено предупреждение.</p></article>
+      <article><strong>50–100 тыс. ₽</strong><h3>Для организации по ч. 4 ст. 5.27</h3><p>Уклонение от оформления или ненадлежащее оформление трудового договора, подмена его гражданско-правовым.</p></article>
+      <article><strong>100–200 тыс. ₽</strong><h3>Для организации по ч. 5 ст. 5.27</h3><p>Повторное аналогичное нарушение по ч. 3 или 4. Для должностного лица предусмотрена дисквалификация на 1–3 года.</p></article>
+    </div>
+    <a href="https://www.consultant.ru/document/cons_doc_law_34661/7ff50b874c8cbce814266fd45eb5fff8b30449b6/" target="_blank" rel="noopener">Статья 5.27 КоАП РФ ↗</a>
+    <p class="value-bridge">Найдите спорное условие до жалобы.</p>
+  </section>
+  <section class="workflow" id="workflow" aria-labelledby="workflow-title">
+    <div class="section-heading"><p class="eyebrow">Как работает проверка</p><h2 id="workflow-title">КАДРА находит замечания.<br>Вы видите, что исправить.</h2><p>Три шага с возможностью проверить<br>данные на каждом этапе.</p></div>
+    <div class="workflow-grid">
+      <article class="workflow-card">
+        <div class="mini-visual mini-upload"><span class="mini-file"><b>DOCX</b><i></i><i></i><i></i></span><span class="file-next"><b>PDF</b></span><span class="mini-upload-arrow" aria-hidden="true">↑</span></div>
+        <h3>Загрузите договор</h3><p>Добавьте файл с компьютера или фото с телефона. Можно загрузить несколько договоров.</p>
+      </article>
+      <article class="workflow-card">
+        <div class="mini-visual mini-fields"><div><span>Должность</span><strong>Специалист</strong><b aria-hidden="true">✓</b></div><div><span>Оклад</span><strong>Проверьте значение</strong><b class="edit-sign" aria-hidden="true">↗</b></div></div>
+        <h3>Сверьте данные</h3><p>Проверьте распознанный текст и поля. Исправьте значения или отметьте, что их нужно уточнить.</p>
+      </article>
+      <article class="workflow-card">
+        <div class="mini-visual mini-report"><div><span class="mini-warning" aria-hidden="true">!</span><strong>Замечание к договору</strong></div><div class="mini-report-row"><span>Фрагмент</span><b>Основание</b><span>Исправление</span></div><span class="mini-pdf">Сохранить PDF <b aria-hidden="true">↓</b></span></div>
+        <h3>Получите отчёт</h3><p>Изучите замечания по важности, откройте источники и сохраните результат в PDF.</p>
+      </article>
+    </div>
+  </section>
+  <section class="scope-section" data-moment="word-highlight" aria-labelledby="scope-title">
+    <div><p class="eyebrow">Область проверки</p><h2 id="scope-title" class="mo-wh__text">Каждое замечание можно проверить <strong>по источнику.</strong></h2></div>
+    <div class="scope-content"><p>КАДРА проверяет наличие и оформление условий трудового договора по опубликованным правилам.</p><p>Перед публикацией карточку одобряет второй юрист. Данные, которые требуют уточнения, отмечаются в результате.</p></div>
+  </section>
+  <section class="value-section benefits-section" aria-labelledby="benefits-title">
+    <h2 id="benefits-title">От сомнения к конкретной правке.</h2>
+    <table><thead><tr><th scope="col">При ручной проверке</th><th scope="col">С КАДРА в пилоте</th></tr></thead><tbody>
+      <tr><td>Нужно перечитать весь договор</td><td>Замечания собраны по важности</td></tr>
+      <tr><td>«Кажется, так нельзя»</td><td>Источник нормы рядом с замечанием</td></tr>
+      <tr><td>Непонятно, что менять</td><td>Фрагмент договора и рекомендация</td></tr>
+      <tr><td>Результаты в разных заметках</td><td>Один PDF-отчёт для сохранения</td></tr>
+    </tbody></table>
+    <p class="development-note">Цели пилота — проверка за 3–5 минут, исправленная версия в DOCX или PDF и сверка по проверочным листам Роструда. Сейчас доступны ручная сверка данных и PDF-отчёт по опубликованным правилам.</p>
+  </section>
+  <section class="value-section audience-section" aria-labelledby="audience-title">
+    <h2 id="audience-title">Для тех, кто отвечает за кадры.</h2>
+    <div class="audience-grid">
+      <article><h3>Малый бизнес<br>6–50 человек</h3><p>Общепит, розница, стройка, логистика и клиники. Проверяйте условия договоров перед подписанием и кадровыми изменениями.</p></article>
+      <article><h3>Кадровые и бухгалтерские агентства</h3><p>Разбирайте договоры нового клиента и собирайте замечания для дальнейшей работы.</p></article>
+      <article><h3>ИП и микробизнес</h3><p>Сверьте договор первого работника и обсудите спорные условия с юристом.</p></article>
+    </div>
+  </section>
+  <section class="value-section pilot-section" aria-labelledby="pilot-title">
+    <div><p class="eyebrow">Бесплатный пилот</p><h2 id="pilot-title">Ищем 3–5 компаний<br>для первой проверки.</h2><p>Попробуйте сервис на учебном договоре с вымышленными данными. Посмотрите замечания, сверьте источники и скачайте отчёт.</p><button class="primary" @click="screen='workspace'">Проверить договор бесплатно ↗</button></div>
+    <div class="pilot-proof"><h3>Посмотрите пример отчёта</h3><p>На первом экране можно переключить фрагмент договора и рекомендацию по исправлению.</p><a href="#app" @click="demoTab='remedy'">Открыть пример ↑</a><p>В пилоте оцениваем качество замечаний и время проверки. Кейсы и отзывы появятся после работы с участниками.</p></div>
+  </section>
+  <section class="value-section pricing-section" aria-labelledby="pricing-title">
+    <h2 id="pricing-title">Начните с бесплатной проверки одного документа.</h2>
+    <p>Без карты и обязательств. Пилот проводится на учебных данных.</p>
+    <div class="pricing-grid">
+      <article><h3>Микро</h3><strong>990 ₽</strong><span>в месяц</span></article>
+      <article><h3>Старт</h3><strong>1 990 ₽</strong><span>в месяц</span></article>
+      <article><h3>Бизнес</h3><strong>3 990 ₽</strong><span>в месяц</span></article>
+      <article><h3>Бизнес+</h3><strong>6 990 ₽</strong><span>в месяц</span></article>
+      <article><h3>Агентство</h3><strong>14 900 ₽</strong><span>в месяц</span></article>
+    </div>
+    <p class="development-note">Планируемые тарифы после пилота. Состав пакетов и лимиты ещё уточняются. Сейчас доступна бесплатная проверка учебного договора.</p>
+    <button class="primary" @click="screen='workspace'">Проверить договор бесплатно ↗</button>
+  </section>
+  <section class="home-objections" aria-labelledby="objections-title">
+    <h2 id="objections-title">Перед первой проверкой</h2>
+    <dl>
+      <div><dt>«ИИ может ошибиться»</dt><dd>Сверьте вывод с фрагментом договора и источником нормы. Перед проверкой можно исправить распознанный текст. Спорные условия обсудите с юристом.</dd></div>
+      <div><dt>«Документы конфиденциальные»</dt><dd>Для пилота возьмите учебный договор с вымышленными данными. Загруженный файл и результат можно удалить в кабинете.</dd></div>
+      <div><dt>«У нас уже есть бухгалтер и 1С»</dt><dd>Продолжайте вести кадровый учёт в привычной системе. В КАДРА можно отдельно загрузить трудовой договор и проверить его условия по опубликованным правилам.</dd></div>
+      <div><dt>«Аудит надёжнее»</dt><dd>Между аудитами можно проверить отдельный договор и скачать отчёт с замечаниями. Если условие требует толкования, передайте его своему юристу.</dd></div>
+      <div><dt>«Дорого»</dt><dd>Проверка учебного договора в пилоте бесплатна.</dd></div>
+      <div><dt>«Вы стартап, вдруг пропадёте»</dt><dd>Скачайте отчёт в PDF и сохраните у себя. По замечаниям из отчёта вы сможете внести правки в свой экземпляр договора.</dd></div>
+    </dl>
+  </section>
+  <section class="home-faq" aria-labelledby="home-faq-title">
+    <h2 id="home-faq-title">Частые вопросы</h2>
+    <div class="faq-list"><details v-for="item in homeFaq" :key="item.question"><summary>{{item.question}}<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>{{item.answer}}</p></div></details></div>
+    <button class="all-questions" @click="screen='faq'">Все вопросы о сервисе <span aria-hidden="true">↗</span></button>
+  </section>
+  <section class="home-close" aria-labelledby="close-title">
+    <h2 id="close-title">Проверьте учебный договор</h2>
+    <button class="primary" @click="screen='workspace'">Проверить договор бесплатно <span aria-hidden="true">↗</span></button>
+  </section>
+</section>
+
+<section v-else-if="screen==='faq'" class="faq-page">
+  <div class="faq-heading"><p class="eyebrow">Вопросы о сервисе</p><h1>Что нужно знать<br>перед проверкой.</h1><p>Как подготовить договор и разобраться в результате.</p></div>
+  <div class="faq-list"><details v-for="item in faq" :key="item.question"><summary>{{item.question}}<span aria-hidden="true">+</span></summary><div class="faq-answer"><p>{{item.answer}}</p></div></details></div>
+  <div class="faq-bottom"><div><h2>Готовы проверить договор?</h2><p>Начните с анкеты компании и загрузки файла.</p></div><button class="primary" @click="screen='workspace'">Проверить договор бесплатно <span aria-hidden="true">↗</span></button></div>
+</section>
+<section v-else-if="!me" class="card auth"><p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p><h1>{{registering?'Регистрация':'Вход в кабинет'}}</h1><form @submit.prevent="auth"><label>Электронная почта<input type="email" v-model="email" required></label><label>Пароль<input type="password" v-model="password" minlength="10" required></label><p class="password-hint">Минимум 10 символов в пароле.</p><button class="primary" :disabled="busy">{{busy?'Подождите…':registering?'Создать аккаунт':'Войти в кабинет'}}</button></form><button @click="registering=!registering">{{registering?'У меня есть аккаунт':'Создать аккаунт'}}</button></section>
+<section v-else-if="screen==='workspace'"><div class="page-heading"><div><p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p><h1>Новая проверка</h1><p>Заполните анкету компании и добавьте трудовые договоры.</p></div><span class="user-email">{{me.email}}</span></div><div class="columns"><form class="card" @submit.prevent="saveIntake"><div class="card-heading"><span class="panel-icon" aria-hidden="true">≡</span><div><h2>О вашей компании</h2><p>Ответы определяют применимые правила.</p></div></div><label>Численность<input type="number" min="1" v-model.number="profile.size" required></label><label>Отрасль<input v-model="profile.industry" required></label><label>Режим работы<input v-model="profile.schedule" required></label><label class="check"><input type="checkbox" v-model="profile.has_remote">Есть дистанционные работники</label><label class="check"><input type="checkbox" v-model="profile.has_part_time">Есть совместители</label><label class="check"><input type="checkbox" v-model="consent" required>Согласен на локальную обработку учебных данных</label><button class="primary" :disabled="busy">Сохранить анкету</button><p v-if="saved" class="success-message" role="status">Анкета сохранена. Можно загрузить документы.</p></form><div class="card"><div class="card-heading"><span class="panel-icon" aria-hidden="true">↑</span><div><h2>Загрузите договоры</h2><p>Каждый файл — отдельная проверка.</p></div></div><label class="upload" :class="{uploading:uploading}"><span class="upload-icon" aria-hidden="true">↑</span><strong>{{uploading?'Загружаем файлы…':'Выберите файлы'}}</strong><span>PDF, DOCX, JPEG, PNG · до 20 МБ</span><input type="file" multiple accept=".pdf,.docx,.png,.jpg,.jpeg" :disabled="uploading" @change="upload"></label><div v-if="!docs.length" class="empty-state"><strong>Здесь появятся ваши документы</strong><p>После загрузки вы сможете сверить данные и перейти к проверке.</p></div><div v-for="doc in docs" class="document"><button @click="open(doc.id)">{{doc.name}} · № {{doc.id}}</button><small class="status" :class="doc.state">{{states[doc.state]}}</small><p v-if="doc.error" class="file-error">{{doc.error}}</p><button class="delete-button" @click="remove(doc.id)">Удалить</button></div></div></div></section>
+<section v-else-if="screen==='review' && active"><button @click="screen='workspace'">← Документы</button><h1>Сверьте данные договора</h1><p class="page-intro">Исправьте распознанный текст и поля перед проверкой.</p><p v-if="active.extracted?.unreadable_pages?.length" class="notice">Сверьте с оригиналом страницы PDF, с которых не удалось извлечь текст ({{active.extracted.unreadable_pages.join(', ')}}).</p><form @submit.prevent="check" v-if="active.extracted"><div class="columns"><label>Распознанный текст<textarea rows="24" v-model="active.extracted.text"></textarea></label><div class="card"><label v-for="(label,key) in fields">{{label}}<input v-model="active.extracted.fields[key]"><span class="check"><input type="checkbox" :value="'document.'+key" v-model="uncertain">Не удалось определить</span></label><button class="primary" :disabled="busy">{{busy?'Проверяем…':'Подтвердить и проверить'}}</button></div></div></form></section>
+<section v-else-if="screen==='result' && active?.report"><button @click="screen='workspace'">← Документы</button><h1>Результат проверки</h1><p class="page-intro">Замечания, источники и рекомендации по договору.</p><p v-if="!active.report.versions.length" class="notice">Нет опубликованных правил. Документ ещё не оценён.</p><div class="result-stats"><div><strong>{{active.report.findings.length}}</strong><span>Замечаний</span></div><div><strong>{{active.report.passed}}</strong><span>Пройдено</span></div><div><strong>{{active.report.skipped}}</strong><span>Неприменимо</span></div><div><strong>{{active.report.unknown}}</strong><span>Требует уточнения</span></div></div><a class="primary" :href="'/api/documents/'+active.id+'/pdf'">Скачать PDF</a><article v-for="f in active.report.findings" class="card finding"><small>{{severityLabels[f.severity]}} · {{f.code}} v{{f.version}}</small><h2>{{f.title}}</h2><blockquote>{{f.evidence}}</blockquote><a :href="f.source" target="_blank" rel="noopener">{{f.article}}</a><p>{{f.explanation}}</p><h3>Последствие</h3><p>{{f.consequence}}</p><h3>Как исправить</h3><p>{{f.remedy}}</p></article></section>
+<section v-else-if="screen==='rules'"><h1>Правовая база</h1><div class="columns"><form class="card" @submit.prevent="createRule"><h2>Новая версия карточки</h2><label v-for="key in ruleKeys">{{ruleLabels[key]}}<textarea v-if="['excerpt','consequence','remedy','condition','assertion'].includes(key)" v-model="rule[key]" required></textarea><input v-else v-model="rule[key]" required></label><button class="primary">Передать на рецензию</button></form><div><article class="card" v-for="r in rules"><small>{{r.code}} v{{r.version}} · {{r.state}}</small><h2>{{r.title}}</h2><p>{{r.article}}</p><button v-if="r.state==='review'" @click="approve(r.id)">Одобрить вторым юристом</button></article></div></div></section>
+</main><footer><a class="footer-brand" href="/"><img src="/assets/brand/wordmark-lime.svg" alt="КАДРА"><span>Проверка трудовых договоров</span></a><p>Локальный прототип · Для учебных данных</p><button @click="screen='workspace'">Личный кабинет ↗</button></footer></div><script src="/assets/vendor/vue.global.prod.js"></script><script src="/assets/app.js?v=value-3"></script></body></html>

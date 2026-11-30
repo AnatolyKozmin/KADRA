@@ -1,0 +1,9 @@
+.git
+.venv
+var
+.env
+.taste-skill
+__pycache__
+*.pyc
+tests
+docs

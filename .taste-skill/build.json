@@ -1,0 +1,11 @@
+{
+ "page": "frontend/index.html",
+ "url": null,
+ "root": null,
+ "kind": "software",
+ "category": "проверка трудовых договоров",
+ "primary": "Проверить договор",
+ "rounds": 3,
+ "start": "2026-11-15T17:21:24.329Z",
+ "by": "gate.mjs --start"
+}

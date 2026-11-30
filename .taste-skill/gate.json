@@ -1,0 +1,69 @@
+{
+ "start": "2026-11-15T17:21:24.329Z",
+ "round": 0,
+ "idle": 0,
+ "errors": 3,
+ "status": "error",
+ "history": [
+  {
+   "at": "2026-11-15T17:21:26.604Z",
+   "mode": "manual",
+   "status": "error",
+   "fails": 0,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-16T10:48:38.329Z",
+   "mode": "manual",
+   "status": "error",
+   "fails": 0,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-11-16T11:44:39.954Z",
+   "mode": "manual",
+   "status": "error",
+   "fails": 0,
+   "round": 0,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "frontend/index.html",
+  "url": null,
+  "root": null,
+  "kind": "software",
+  "category": "проверка трудовых договоров",
+  "primary": "Проверить договор",
+  "rounds": 3,
+  "start": "2026-11-15T17:21:24.329Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "fp": "0e8a707d507a51c4",
+ "page": "frontend/index.html",
+ "found": {
+  "fails": [],
+  "warns": [],
+  "crashed": [
+   "copy-lint.mjs could not run (exit 1: spawnSync /home/anatoly/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node EPERM)",
+   "consistency.mjs gave no report (exit 2)",
+   "check.mjs could not run (exit 2)"
+  ],
+  "seconds": {
+   "consistency": 0,
+   "layout": 0
+  }
+ },
+ "open": [],
+ "waived": [],
+ "warnCount": 0,
+ "note": "copy-lint.mjs could not run (exit 1: spawnSync /home/anatoly/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node EPERM); consistency.mjs gave no report (exit 2); check.mjs could not run (exit 2)",
+ "at": "2026-11-16T11:44:39.956Z"
+}
